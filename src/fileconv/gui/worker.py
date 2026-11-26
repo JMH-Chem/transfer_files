@@ -19,6 +19,7 @@ class ConvertWorker(QThread):
         self.tasks = tasks
         self.cancel_token = CancelToken()
         self.outputs: list = []
+        self.results: list[engine.TaskResult] = []  # 끝난 뒤(all_done) 화면에서 읽는다
 
     def cancel(self) -> None:
         self.cancel_token.cancel()
@@ -28,6 +29,7 @@ class ConvertWorker(QThread):
 
         def on_done(i: int, result: engine.TaskResult) -> None:
             nonlocal ok, failed
+            self.results.append(result)
             if result.ok:
                 ok += 1
                 self.outputs.extend(result.outputs)

@@ -58,9 +58,8 @@ def handle_unexpected_error(exc_type, exc, tb) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """기본은 일반 사용자용 새 화면. --advanced 를 주면 변환 20종·모든 옵션이 보이는 고급 화면."""
     from PySide6.QtWidgets import QApplication
-
-    from .main_window import MainWindow
 
     argv = list(sys.argv if argv is None else argv)
     app = QApplication.instance() or QApplication(argv)
@@ -71,7 +70,16 @@ def main(argv: list[str] | None = None) -> int:
 
     app.setWindowIcon(qicon())
     files = [a for a in argv[1:] if not a.startswith("-") and a != "gui"]
-    window = MainWindow(initial_files=files)
+    if "--advanced" in argv:
+        from .main_window import MainWindow
+
+        window = MainWindow(initial_files=files)
+    else:
+        from . import theme
+        from .simple_window import SimpleWindow
+
+        theme.apply(app)
+        window = SimpleWindow(initial_files=files)
     window.show()
     return app.exec()
 
